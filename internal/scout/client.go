@@ -344,6 +344,27 @@ func (c *Client) AttestationAdd(image string, opts AttestationOptions) (*Attesta
 	}, nil
 }
 
+// AttestationList lists the attestations attached to an image
+func (c *Client) AttestationList(image string, opts AttestationOptions) (*AttestationOutput, error) {
+	args := []string{"scout", "attestation", "list", image}
+
+	if opts.PredicateType != "" {
+		args = append(args, "--predicate-type", opts.PredicateType)
+	}
+
+	output, err := c.run(args...)
+	if err != nil {
+		return nil, err
+	}
+
+	return &AttestationOutput{
+		Image:     image,
+		Action:    "list",
+		Success:   true,
+		RawOutput: output,
+	}, nil
+}
+
 // AttestationOptions for Attestation commands
 type AttestationOptions struct {
 	File          string
@@ -438,7 +459,7 @@ func (c *Client) VexList(image string) (*VexOutput, error) {
 	args := []string{"scout", "vex", "get", image}
 
 	output, err := c.run(args...)
-	if err != nil && output == "" {
+	if err != nil {
 		return nil, err
 	}
 

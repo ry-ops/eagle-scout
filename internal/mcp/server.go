@@ -576,6 +576,8 @@ func (s *Server) executeTool(name string, args map[string]interface{}) (interfac
 		switch action {
 		case "add":
 			return s.scout.AttestationAdd(image, opts)
+		case "list":
+			return s.scout.AttestationList(image, opts)
 		default:
 			return nil, fmt.Errorf("unsupported attestation action: %s", action)
 		}

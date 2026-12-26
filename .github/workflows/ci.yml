@@ -59,41 +59,12 @@ jobs:
           path: coverage.out
 
   # ============================================
-  # Stage 2: Code Quality (SonarCloud)
-  # Optional - won't block CI if SonarCloud is not configured
-  # ============================================
-  sonarcloud:
-    name: SonarCloud Analysis
-    runs-on: ubuntu-latest
-    needs: build
-    continue-on-error: true  # Don't fail CI if SonarCloud is not configured
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
-        with:
-          fetch-depth: 0  # Full history for better analysis
-
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: '1.27'
-
-      - name: Generate coverage
-        run: go test -coverprofile=coverage.out ./...
-
-      - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@ffc3010689be73b8e5ae0c57ce35968afd7909e8 # v5.0.0
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  # ============================================
-  # Stage 4: Security Scan (Gate)
+  # Stage 2: Security Scan (Gate)
   # ============================================
   security-scan:
     name: Security Scan
     runs-on: ubuntu-latest
-    needs: build  # Run after build, don't wait for optional sonarcloud
+    needs: build
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
@@ -157,12 +128,12 @@ jobs:
           path: sbom.json
 
   # ============================================
-  # Stage 5: Policy Check (Gate)
+  # Stage 3: Policy Check (Gate)
   # ============================================
   policy-check:
     name: Policy Check
     runs-on: ubuntu-latest
-    needs: build  # Run after build, don't wait for optional sonarcloud
+    needs: build
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
@@ -227,6 +198,7 @@ jobs:
           policy --org --exit-code
           vex:get
           attestation:add --file --predicate-type
+          attestation:list --predicate-type
           repo:list --org
           repo:enable --org --integration
           repo:disable --org
@@ -253,7 +225,7 @@ jobs:
           echo "✓ Minimal attack surface verified"
 
   # ============================================
-  # Stage 6: Multi-arch Build Verification
+  # Stage 4: Multi-arch Build Verification
   # ============================================
   multi-arch-verify:
     name: Multi-arch Verify
@@ -277,7 +249,7 @@ jobs:
           push: false
 
   # ============================================
-  # Stage 7: Build & Push (main branch only)
+  # Stage 5: Build & Push (main branch only)
   # ============================================
   publish:
     name: Publish
