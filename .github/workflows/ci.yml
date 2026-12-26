@@ -29,7 +29,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.25'
+          go-version: '1.27'
 
       - name: Get version
         id: version
@@ -76,7 +76,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.25'
+          go-version: '1.27'
 
       - name: Generate coverage
         run: go test -coverprofile=coverage.out ./...
@@ -119,6 +119,7 @@ jobs:
         uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1
         with:
           command: quickview
+          write-comment: false  # the token may not post on pull requests, and failing to stops the scan
           image: ${{ env.DOCKERHUB_IMAGE }}:scan
           only-severities: critical,high
           summary: true
@@ -127,6 +128,7 @@ jobs:
         uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1
         with:
           command: cves
+          write-comment: false  # the token may not post on pull requests, and failing to stops the scan
           image: ${{ env.DOCKERHUB_IMAGE }}:scan
           only-severities: critical,high
           summary: true
@@ -135,6 +137,7 @@ jobs:
         uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1
         with:
           command: cves
+          write-comment: false  # the token may not post on pull requests, and failing to stops the scan
           image: ${{ env.DOCKERHUB_IMAGE }}:scan
           only-severities: critical,high
           exit-code: true
@@ -197,6 +200,42 @@ jobs:
             exit \$FOUND
           "
           echo "✓ No secrets found in image"
+
+      - name: Check - Scout plugin has what we call
+        run: |
+          # Every "docker scout" command and flag used in internal/scout/client.go
+          MISSING=0
+          while read -r CMD FLAGS; do
+            HELP=$(docker run --rm --entrypoint docker ${{ env.DOCKERHUB_IMAGE }}:scan scout ${CMD//:/ } --help </dev/null 2>&1) || true
+            if ! grep -q "docker scout ${CMD//:/ }" <<<"$HELP"; then
+              echo "::error::docker scout ${CMD//:/ } is not a command in this version"
+              MISSING=1
+              continue
+            fi
+            for FLAG in $FLAGS; do
+              if ! grep -qE -- "$FLAG( |$)" <<<"$HELP"; then
+                echo "::error::docker scout ${CMD//:/ } has no $FLAG"
+                MISSING=1
+              fi
+            done
+          done <<'COMMANDS'
+          cves --only-fixed --only-severity --format --exit-code --platform
+          quickview
+          compare --to --only-fixed
+          sbom --format --platform
+          recommendations --only-refresh --only-update --tag
+          policy --org --exit-code
+          vex:get
+          attestation:add --file --predicate-type
+          repo:list --org
+          repo:enable --org --integration
+          repo:disable --org
+          environment --org
+          cache:df
+          cache:prune --force
+          enroll
+          COMMANDS
+          exit $MISSING
 
       - name: Check - Minimal attack surface
         run: |

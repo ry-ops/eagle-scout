@@ -229,10 +229,6 @@ var tools = []Tool{
 					Type:        "string",
 					Description: "Image to evaluate",
 				},
-				"env": {
-					Type:        "string",
-					Description: "Environment for policy evaluation",
-				},
 				"org": {
 					Type:        "string",
 					Description: "Docker organization",
@@ -293,35 +289,18 @@ var tools = []Tool{
 	},
 	{
 		Name:        "scout_vex",
-		Description: "Manage VEX (Vulnerability Exploitability eXchange) statements - mark CVEs as not applicable or provide risk context",
+		Description: "Show the VEX (Vulnerability Exploitability eXchange) documents attached to a container image, which say why a CVE does or doesn't affect it",
 		InputSchema: InputSchema{
 			Type: "object",
 			Properties: map[string]Property{
 				"action": {
 					Type:        "string",
 					Description: "Action to perform",
-					Enum:        []string{"add", "list"},
+					Enum:        []string{"list"},
 				},
 				"image": {
 					Type:        "string",
-					Description: "Image to manage VEX for",
-				},
-				"cve": {
-					Type:        "string",
-					Description: "CVE ID (e.g., 'CVE-2024-1234') - required for add",
-				},
-				"status": {
-					Type:        "string",
-					Description: "VEX status - required for add",
-					Enum:        []string{"not_affected", "affected", "fixed", "under_investigation"},
-				},
-				"justification": {
-					Type:        "string",
-					Description: "Justification for the status",
-				},
-				"file": {
-					Type:        "string",
-					Description: "VEX file to add",
+					Description: "Image to check",
 				},
 			},
 			Required: []string{"action", "image"},
@@ -580,7 +559,6 @@ func (s *Server) executeTool(name string, args map[string]interface{}) (interfac
 			return nil, fmt.Errorf("image is required")
 		}
 		opts := scout.PolicyOptions{
-			Env: getString(args, "env"),
 			Org: getString(args, "org"),
 		}
 		return s.scout.Policy(image, opts)
@@ -635,17 +613,9 @@ func (s *Server) executeTool(name string, args map[string]interface{}) (interfac
 		if action == "" || image == "" {
 			return nil, fmt.Errorf("action and image are required")
 		}
-		opts := scout.VexOptions{
-			File:          getString(args, "file"),
-			CVE:           getString(args, "cve"),
-			Status:        getString(args, "status"),
-			Justification: getString(args, "justification"),
-		}
 		switch action {
-		case "add":
-			return s.scout.VexAdd(image, opts)
 		case "list":
-			return s.scout.VexList(image, opts)
+			return s.scout.VexList(image)
 		default:
 			return nil, fmt.Errorf("unsupported vex action: %s", action)
 		}
