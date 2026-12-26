@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.11] - 2026-12-26
+
+### Fixed
+- `scout_attestation` `list` now lists the attestations on an image. It was offered, but always returned an error.
+- `scout_vex` `list` reports an error when Docker Scout fails, instead of calling it a success.
+
+### Removed
+- The SonarCloud check in CI. It couldn't sign in and never blocked anything.
+
 ## [1.2.10] - 2026-12-26
 
 ### Security
