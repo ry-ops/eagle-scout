@@ -203,8 +203,7 @@ jobs:
 
       - name: Check - Scout plugin has what we call
         run: |
-          # Every "docker scout" command and flag used in internal/scout/client.go that Scout has.
-          # Not listed, because Scout has never had them: "vex add", "compare --exit-code", "policy --env"
+          # Every "docker scout" command and flag used in internal/scout/client.go
           MISSING=0
           while read -r CMD FLAGS; do
             HELP=$(docker run --rm --entrypoint docker ${{ env.DOCKERHUB_IMAGE }}:scan scout ${CMD//:/ } --help </dev/null 2>&1) || true
@@ -220,12 +219,13 @@ jobs:
               fi
             done
           done <<'COMMANDS'
-          cves --only-fixed --only-severity --format --exit-code --platform --vex-location
+          cves --only-fixed --only-severity --format --exit-code --platform
           quickview
           compare --to --only-fixed
           sbom --format --platform
           recommendations --only-refresh --only-update --tag
           policy --org --exit-code
+          vex:get
           attestation:add --file --predicate-type
           repo:list --org
           repo:enable --org --integration

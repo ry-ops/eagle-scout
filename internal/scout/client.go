@@ -166,9 +166,6 @@ func (c *Client) Compare(baseImage, targetImage string, opts CompareOptions) (*C
 	if opts.OnlyFixed {
 		args = append(args, "--only-fixed")
 	}
-	if opts.ExitCode {
-		args = append(args, "--exit-code")
-	}
 
 	output, err := c.run(args...)
 	if err != nil && output == "" {
@@ -185,7 +182,6 @@ func (c *Client) Compare(baseImage, targetImage string, opts CompareOptions) (*C
 // CompareOptions for Compare command
 type CompareOptions struct {
 	OnlyFixed bool
-	ExitCode  bool
 }
 
 // SBOMOutput represents scout sbom output
@@ -288,9 +284,6 @@ type PolicyResult struct {
 func (c *Client) Policy(image string, opts PolicyOptions) (*PolicyOutput, error) {
 	args := []string{"scout", "policy", image}
 
-	if opts.Env != "" {
-		args = append(args, "--env", opts.Env)
-	}
 	if opts.Org != "" {
 		args = append(args, "--org", opts.Org)
 	}
@@ -314,7 +307,6 @@ func (c *Client) Policy(image string, opts PolicyOptions) (*PolicyOutput, error)
 
 // PolicyOptions for Policy command
 type PolicyOptions struct {
-	Env      string
 	Org      string
 	ExitCode bool
 }
@@ -441,39 +433,9 @@ type VexOutput struct {
 	RawOutput string `json:"raw_output"`
 }
 
-// VexAdd adds a VEX statement
-func (c *Client) VexAdd(image string, opts VexOptions) (*VexOutput, error) {
-	args := []string{"scout", "vex", "add", image}
-
-	if opts.File != "" {
-		args = append(args, "--file", opts.File)
-	}
-	if opts.CVE != "" {
-		args = append(args, "--cve", opts.CVE)
-	}
-	if opts.Status != "" {
-		args = append(args, "--status", opts.Status)
-	}
-	if opts.Justification != "" {
-		args = append(args, "--justification", opts.Justification)
-	}
-
-	output, err := c.run(args...)
-	if err != nil {
-		return nil, err
-	}
-
-	return &VexOutput{
-		Image:     image,
-		Action:    "add",
-		Success:   true,
-		RawOutput: output,
-	}, nil
-}
-
-// VexList lists VEX statements for an image
-func (c *Client) VexList(image string, opts VexOptions) (*VexOutput, error) {
-	args := []string{"scout", "cves", image, "--vex-location", "image"}
+// VexList gets the VEX documents attached to an image
+func (c *Client) VexList(image string) (*VexOutput, error) {
+	args := []string{"scout", "vex", "get", image}
 
 	output, err := c.run(args...)
 	if err != nil && output == "" {
@@ -486,14 +448,6 @@ func (c *Client) VexList(image string, opts VexOptions) (*VexOutput, error) {
 		Success:   true,
 		RawOutput: output,
 	}, nil
-}
-
-// VexOptions for VEX commands
-type VexOptions struct {
-	File          string
-	CVE           string
-	Status        string // not_affected, affected, fixed, under_investigation
-	Justification string
 }
 
 // EnvironmentOutput represents environment operations output
@@ -853,20 +807,12 @@ func (c *Client) parseUnfixedCVEs(output string, result *CVEsOutput) {
 		}
 	}
 
-	if len(result.UpstreamBlocked) > 0 && len(result.UpstreamBlocked) == result.TotalVulns {
+	if len(result.UpstreamBlocked) > 0 {
 		result.VexSuggestion = fmt.Sprintf(
-			"All %d CVEs are upstream-blocked with no fix available. "+
-				"Consider creating VEX (Vulnerability Exploitability eXchange) statements to mark these as 'not_affected' "+
-				"so they don't impact your Docker Scout policy grade. "+
-				"Use scout_vex with action 'add', status 'not_affected', and justification 'vulnerable_code_not_in_execute_path' for each CVE.",
-			len(result.UpstreamBlocked),
-		)
-	} else if len(result.UpstreamBlocked) > 0 {
-		result.VexSuggestion = fmt.Sprintf(
-			"%d of %d CVEs are upstream-blocked with no fix available. "+
-				"Consider creating VEX statements for these unfixed CVEs to mark them as 'not_affected' "+
-				"so they don't impact your Docker Scout policy grade. "+
-				"Use scout_vex with action 'add', status 'not_affected', and justification 'vulnerable_code_not_in_execute_path' for each CVE.",
+			"%d of %d CVEs have no fix available yet. "+
+				"Look at each one before deciding it doesn't matter. If one truly can't affect this image, "+
+				"record why in a VEX (Vulnerability Exploitability eXchange) document. "+
+				"eagle-scout can show an image's VEX documents with scout_vex, but it can't create them.",
 			len(result.UpstreamBlocked), result.TotalVulns,
 		)
 	}

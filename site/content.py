@@ -19,7 +19,6 @@ for _g, _names in table(section(README, "The 14 tools"))[1:]:
 _WRITES = {
     "scout_attestation",
     "scout_repo",
-    "scout_vex",
     "scout_environment",
     "scout_cache",
     "scout_enroll",

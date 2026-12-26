@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Docker CLI 29.2.1 to 29.10.2
   - Docker Scout plugin 1.19.2 to 1.30.0
 
+### Fixed
+- `scout_vex` no longer offers `add`, and `scout_policy` no longer offers `env`. Docker Scout has no command for either, so both always failed.
+- `scout_vex` `list` now shows the VEX documents attached to an image. It ran a plain CVE scan before.
+- `scout_cves` no longer suggests marking every CVE without a fix as not affected.
+- Removed an unused exit code option for `scout compare` that Docker Scout doesn't have.
+
 ### Changed
 - CI checks that the bundled Scout plugin still has every command and flag eagle-scout calls.
 - The security scan no longer stops on pull requests because it can't post a comment.
