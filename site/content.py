@@ -94,10 +94,7 @@ CARDS = [
     ("What changed", "Put two images side by side before you ship the new one."),
     ("What to do next", "Base image updates that would clear problems you didn't cause."),
     ("Policy", "Check an image against your organization's Docker Scout policies."),
-    (
-        "Exceptions, on record",
-        "VEX statements say why a vulnerability doesn't apply to you, so it stops coming back.",
-    ),
+    ("Where it runs", "See your Docker Scout environments, and record which image is running in each one."),
 ]
 GROUPS = section(README, "The 14 tools").split("</p>")[-1].strip()
 GROUPS_RUN, GROUPS_H = "Tools", f"What are the {len(TOOLS)} tools?"
@@ -160,7 +157,7 @@ PROJECT_LINKS = [
     ("Docker Desktop extension", "https://github.com/ry-ops/eagle-scout-extension"),
 ]
 KEYWORDS = (
-    "Docker Scout, container security, CVE, SBOM, VEX, MCP, Model Context Protocol, Claude, supply chain"
+    "Docker Scout, container security, CVE, SBOM, MCP, Model Context Protocol, Claude, supply chain"
 )
 OS, REQUIRES, LANGUAGE, BASED_ON = "Linux, macOS, Windows", "Docker with the Scout CLI plugin", "Go", ""
 LOST = "Scouted everywhere. <em>No such page.</em>"
