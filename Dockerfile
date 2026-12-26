@@ -1,8 +1,8 @@
 # eagle-scout - Docker Scout MCP Server
 # Multi-stage build for minimal production image
 
-# Use latest Go 1.25 patch to fix stdlib vulnerabilities
-FROM golang:1.25.7-alpine AS builder
+# Keep on the latest Go patch: most findings here are in the Go standard library
+FROM golang:1.27.5-alpine AS builder
 
 WORKDIR /app
 
@@ -22,19 +22,19 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /eagle-scout ./cmd/eagle-scout
 
 # Production stage - use docker CLI image as base for scout access
-# Pin to 29.2.1 — Docker CLI built with Go 1.25.6+ (fixes CVE-2025-61726, CVE-2025-61728, CVE-2025-61730)
-FROM docker:29.2.1-cli
+# Pinned: bump it when the CVE gate in CI reports findings in the Docker CLI
+FROM docker:29.10.2-cli
 
 LABEL org.opencontainers.image.title="eagle-scout"
 LABEL org.opencontainers.image.description="MCP server for Docker Scout - container security scanning"
 LABEL org.opencontainers.image.source="https://github.com/ry-ops/eagle-scout"
 LABEL org.opencontainers.image.licenses="MIT"
 
-# Upgrade Alpine packages to fix CVE-2026-25210 (expat)
+# Pick up Alpine fixes newer than the base image
 RUN apk upgrade --no-cache
 
-# Install Docker Scout CLI plugin (1.19.2 built with Go 1.25.6, fixes CVE-2025-61726)
-COPY --from=docker/scout-cli:1.19.2 /docker-scout /usr/libexec/docker/cli-plugins/docker-scout
+# Docker Scout CLI plugin, pinned. CI checks that it still has every command and flag we call.
+COPY --from=docker/scout-cli:1.30.0 /docker-scout /usr/libexec/docker/cli-plugins/docker-scout
 
 # Copy binary from builder
 COPY --from=builder /eagle-scout /usr/local/bin/eagle-scout

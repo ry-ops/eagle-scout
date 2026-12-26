@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.10] - 2026-12-26
+
+### Security
+- Updated everything the image bundles, which is where every reported vulnerability was. eagle-scout's own code has no dependencies.
+  - Go 1.25.7 to 1.27.5
+  - Docker CLI 29.2.1 to 29.10.2
+  - Docker Scout plugin 1.19.2 to 1.30.0
+
+### Changed
+- CI checks that the bundled Scout plugin still has every command and flag eagle-scout calls.
+- The security scan no longer stops on pull requests because it can't post a comment.
+
 ## [1.2.5] - 2026-02-07
 
 ### Security
