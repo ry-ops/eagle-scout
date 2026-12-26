@@ -14,6 +14,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8b96ad" alt="MIT"></a>
 </p>
 
+<p align="center"><a href="https://ry-ops.github.io/eagle-scout/"><b>See the website</b></a></p>
+
 ---
 
 ## What it does

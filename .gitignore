@@ -40,3 +40,7 @@ bin/
 *.pfx
 secrets/
 credentials/
+
+# Built website
+_site/
+__pycache__/
